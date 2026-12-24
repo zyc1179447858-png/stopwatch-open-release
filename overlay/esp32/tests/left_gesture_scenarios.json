@@ -1,0 +1,1807 @@
+{
+ "_doc": "Shared by tests/test_stopwatch_left_gesture_model.py (Python model, runs anywhere) and tests/test_stopwatch_left_gesture_c.py (the real src/stopwatch_keys.h via cc) and tests/test_stopwatch_left_gesture_c2py.py (the header's own text, translated; no cc). Times in ms. ['polls',a,b,step] = a poll every step ms from a to b inclusive. core[].expect = round-1 header; core[].expect_1237 = the 1.2.37 header (model). callsite[] = muse_input.c call-site models (Python only: muse_input.c itself is not in the zip): one input-task call every `step` ms up to `end`; points = [t, pressed, released, context_ok] where something changes. ROUND-2: callsite[].expect_round2 = patch 03r2 + round-2 core; expect_1237_site_round2_core = patch 02r2 alone (1.2.37 call site); op 'busy' records ['BUSY', t] while sw_left_busy() is true.",
+ "core": [
+  {
+   "name": "single tap goes once its 350 ms window has passed",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "polls",
+     110,
+     900,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     460
+    ]
+   ],
+   "expect_1237": [
+    [
+     "TAP",
+     460
+    ]
+   ]
+  },
+  {
+   "name": "double tap: one DOUBLE at the second release, never also a tap",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     300
+    ],
+    [
+     "release",
+     400
+    ],
+    [
+     "polls",
+     410,
+     1200,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "DOUBLE",
+     400
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     400
+    ]
+   ]
+  },
+  {
+   "name": "second press after the window: two taps",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "polls",
+     110,
+     500,
+     10
+    ],
+    [
+     "press",
+     500
+    ],
+    [
+     "release",
+     600
+    ],
+    [
+     "polls",
+     610,
+     1400,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     460
+    ],
+    [
+     "TAP",
+     960
+    ]
+   ],
+   "expect_1237": [
+    [
+     "TAP",
+     460
+    ],
+    [
+     "TAP",
+     960
+    ]
+   ]
+  },
+  {
+   "name": "late second press with no poll between: the first tap goes at the press, not lost",
+   "why": "1.2.37 press() zeroed the pending tap silently",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     500
+    ],
+    [
+     "release",
+     600
+    ],
+    [
+     "polls",
+     610,
+     1400,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     500
+    ],
+    [
+     "TAP",
+     960
+    ]
+   ],
+   "expect_1237": [
+    [
+     "TAP",
+     960
+    ]
+   ]
+  },
+  {
+   "name": "pair boundary: second press exactly 350 ms after release still pairs",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     450
+    ],
+    [
+     "release",
+     500
+    ],
+    [
+     "polls",
+     510,
+     1300,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "DOUBLE",
+     500
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     500
+    ]
+   ]
+  },
+  {
+   "name": "pair boundary: 351 ms is too late",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     451
+    ],
+    [
+     "release",
+     551
+    ],
+    [
+     "polls",
+     561,
+     1391,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     451
+    ],
+    [
+     "TAP",
+     911
+    ]
+   ],
+   "expect_1237": [
+    [
+     "TAP",
+     911
+    ]
+   ]
+  },
+  {
+   "name": "tap boundary: held 599 ms is a tap",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     599
+    ],
+    [
+     "polls",
+     600,
+     1400,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     950
+    ]
+   ],
+   "expect_1237": [
+    [
+     "TAP",
+     950
+    ]
+   ]
+  },
+  {
+   "name": "tap boundary: held 600 ms is nothing (dead zone up to the long press)",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     590,
+     10
+    ],
+    [
+     "release",
+     600
+    ],
+    [
+     "polls",
+     610,
+     1400,
+     10
+    ]
+   ],
+   "expect": [],
+   "expect_1237": []
+  },
+  {
+   "name": "dead zone 600-999 ms: nothing",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     800,
+     10
+    ],
+    [
+     "release",
+     800
+    ],
+    [
+     "polls",
+     810,
+     1600,
+     10
+    ]
+   ],
+   "expect": [],
+   "expect_1237": []
+  },
+  {
+   "name": "long press fires at 1000 ms while held, once",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     1500,
+     10
+    ],
+    [
+     "release",
+     1600
+    ],
+    [
+     "polls",
+     1610,
+     2400,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1000
+    ]
+   ]
+  },
+  {
+   "name": "long press boundary: 999 ms polled is not yet long",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "poll",
+     999
+    ],
+    [
+     "release",
+     999
+    ],
+    [
+     "polls",
+     1009,
+     1799,
+     10
+    ]
+   ],
+   "expect": [],
+   "expect_1237": []
+  },
+  {
+   "name": "repeated press edge while held never re-arms the long press",
+   "why": "1.2.37 press() reset down_us/long_done on a repeat edge",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     1200,
+     10
+    ],
+    [
+     "press",
+     1200
+    ],
+    [
+     "polls",
+     1210,
+     2600,
+     10
+    ],
+    [
+     "release",
+     2600
+    ],
+    [
+     "polls",
+     2610,
+     3400,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1000
+    ],
+    [
+     "LONG",
+     2200
+    ]
+   ]
+  },
+  {
+   "name": "long press whose poll never came is still a long press at release",
+   "why": "1.2.37 only saw LONG from poll()",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     1500
+    ],
+    [
+     "polls",
+     1510,
+     2300,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1500
+    ]
+   ],
+   "expect_1237": []
+  },
+  {
+   "name": "contact bounce on a tap is one tap, never a double",
+   "why": "1.2.37 had no debounce: a bounce paired into a DOUBLE",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     5
+    ],
+    [
+     "press",
+     15
+    ],
+    [
+     "release",
+     110
+    ],
+    [
+     "polls",
+     120,
+     900,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     470
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     110
+    ]
+   ]
+  },
+  {
+   "name": "bounce after a long press is swallowed, never a tap",
+   "why": "1.2.37: the bounce became a fresh tap -> a light toggle",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     1500,
+     10
+    ],
+    [
+     "release",
+     1500
+    ],
+    [
+     "press",
+     1520
+    ],
+    [
+     "release",
+     1530
+    ],
+    [
+     "polls",
+     1540,
+     2400,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1000
+    ],
+    [
+     "TAP",
+     1890
+    ]
+   ]
+  },
+  {
+   "name": "bounce after a double is swallowed",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     300
+    ],
+    [
+     "release",
+     400
+    ],
+    [
+     "press",
+     420
+    ],
+    [
+     "release",
+     430
+    ],
+    [
+     "polls",
+     440,
+     1300,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "DOUBLE",
+     400
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     400
+    ],
+    [
+     "TAP",
+     790
+    ]
+   ]
+  },
+  {
+   "name": "tap then a second press held to 1 s: LONG, the tap dropped (1.2.37 behaviour, restored in round-2)",
+   "why": "round-1 had made this nothing; round-2 keeps the 1.2.37 baseline",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     300
+    ],
+    [
+     "polls",
+     310,
+     1500,
+     10
+    ],
+    [
+     "release",
+     1500
+    ],
+    [
+     "polls",
+     1510,
+     2300,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1300
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1300
+    ]
+   ]
+  },
+  {
+   "name": "second press held into the dead zone: nothing",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     300
+    ],
+    [
+     "polls",
+     310,
+     1000,
+     10
+    ],
+    [
+     "release",
+     1000
+    ],
+    [
+     "polls",
+     1010,
+     1800,
+     10
+    ]
+   ],
+   "expect": [],
+   "expect_1237": []
+  },
+  {
+   "name": "cancel inside the tap window drops the tap",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "poll",
+     150
+    ],
+    [
+     "cancel",
+     200
+    ],
+    [
+     "polls",
+     210,
+     900,
+     10
+    ]
+   ],
+   "expect": [],
+   "expect_1237": []
+  },
+  {
+   "name": "cancel while held: no long press, the late release is nothing",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     500,
+     10
+    ],
+    [
+     "cancel",
+     500
+    ],
+    [
+     "polls",
+     510,
+     1500,
+     10
+    ],
+    [
+     "release",
+     1600
+    ],
+    [
+     "polls",
+     1610,
+     2400,
+     10
+    ]
+   ],
+   "expect": [],
+   "expect_1237": []
+  },
+  {
+   "name": "orphan release is nothing",
+   "why": "",
+   "events": [
+    [
+     "release",
+     100
+    ],
+    [
+     "polls",
+     110,
+     900,
+     10
+    ]
+   ],
+   "expect": [],
+   "expect_1237": []
+  },
+  {
+   "name": "a lost release after a long press: LONG once, busy cleared at 10 s, the key works again",
+   "why": "same actions as 1.2.37; the guard only stops the gesture staying 'busy' forever",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     11960,
+     50
+    ],
+    [
+     "press",
+     12000
+    ],
+    [
+     "release",
+     12100
+    ],
+    [
+     "polls",
+     12110,
+     12900,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1010
+    ],
+    [
+     "TAP",
+     12460
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1010
+    ],
+    [
+     "TAP",
+     12460
+    ]
+   ]
+  },
+  {
+   "name": "both edges in one tick while up: a whole tap",
+   "why": "",
+   "events": [
+    [
+     "edges",
+     0,
+     1,
+     1
+    ],
+    [
+     "polls",
+     10,
+     800,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     360
+    ]
+   ],
+   "expect_1237": "n/a (helper is new in round-1)"
+  },
+  {
+   "name": "both edges in one tick while down: release then press (merged as bounce)",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "edges",
+     100,
+     1,
+     1
+    ],
+    [
+     "release",
+     200
+    ],
+    [
+     "polls",
+     210,
+     1000,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     560
+    ]
+   ],
+   "expect_1237": "n/a (helper is new in round-1)"
+  },
+  {
+   "name": "level read: a lost release is made up, the short press stays a tap",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "level",
+     50,
+     1
+    ],
+    [
+     "level",
+     100,
+     0
+    ],
+    [
+     "polls",
+     110,
+     900,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     460
+    ]
+   ],
+   "expect_1237": "n/a (helper is new in round-1)"
+  },
+  {
+   "name": "RESIDUAL: a lost release after a short press still becomes a LONG (needs the level read)",
+   "why": "no event-only fix exists; sw_left_level() closes it once GPIO2's active level is known",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     1500,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1000
+    ]
+   ]
+  },
+  {
+   "name": "RESIDUAL closed by the level read",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "poll",
+     50
+    ],
+    [
+     "level",
+     120,
+     0
+    ],
+    [
+     "polls",
+     130,
+     1500,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     480
+    ]
+   ],
+   "expect_1237": "n/a (helper is new in round-1)"
+  },
+  {
+   "name": "round-2: tap, then a second press held >=1 s and released with no poll: LONG at release",
+   "why": "missed-poll path agrees with the polled path",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     300
+    ],
+    [
+     "release",
+     1400
+    ],
+    [
+     "polls",
+     1410,
+     2200,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1400
+    ]
+   ],
+   "expect_1237": []
+  },
+  {
+   "name": "round-2 boundary: a press 39 ms after a release is the same press (bounce) -> one TAP",
+   "why": "DEBOUNCE is <40 ms",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     139
+    ],
+    [
+     "release",
+     200
+    ],
+    [
+     "polls",
+     210,
+     1000,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     560
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     200
+    ]
+   ]
+  },
+  {
+   "name": "round-2 boundary: a press exactly 40 ms after a release is a new press -> DOUBLE",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     140
+    ],
+    [
+     "release",
+     200
+    ],
+    [
+     "polls",
+     210,
+     1000,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "DOUBLE",
+     200
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     200
+    ]
+   ]
+  },
+  {
+   "name": "round-2 boundary: 39 ms after a double's release is swallowed",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     300
+    ],
+    [
+     "release",
+     400
+    ],
+    [
+     "press",
+     439
+    ],
+    [
+     "release",
+     460
+    ],
+    [
+     "polls",
+     470,
+     1300,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "DOUBLE",
+     400
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     400
+    ],
+    [
+     "TAP",
+     820
+    ]
+   ]
+  },
+  {
+   "name": "round-2 boundary: 40 ms after a double's release is a new tap",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     300
+    ],
+    [
+     "release",
+     400
+    ],
+    [
+     "press",
+     440
+    ],
+    [
+     "release",
+     460
+    ],
+    [
+     "polls",
+     470,
+     1300,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "DOUBLE",
+     400
+    ],
+    [
+     "TAP",
+     820
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     400
+    ],
+    [
+     "TAP",
+     820
+    ]
+   ]
+  },
+  {
+   "name": "round-2 boundary: stuck guard clears busy exactly at 10,000 ms, not before",
+   "why": "STUCK is >= 10 s",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "polls",
+     10,
+     9990,
+     10
+    ],
+    [
+     "busy",
+     9995
+    ],
+    [
+     "poll",
+     10000
+    ],
+    [
+     "busy",
+     10001
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1000
+    ],
+    [
+     "BUSY",
+     9995
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1000
+    ],
+    [
+     "BUSY",
+     9995
+    ],
+    [
+     "BUSY",
+     10001
+    ]
+   ]
+  },
+  {
+   "name": "round-2 boundary: released exactly at 1000 ms with no poll in between -> LONG",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     1000
+    ],
+    [
+     "polls",
+     1010,
+     1800,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "expect_1237": []
+  },
+  {
+   "name": "round-2 boundary: released at 999 ms with no poll -> nothing (dead zone)",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     999
+    ],
+    [
+     "polls",
+     1009,
+     1800,
+     10
+    ]
+   ],
+   "expect": [],
+   "expect_1237": []
+  },
+  {
+   "name": "round-2 boundary: the tap fires at the first poll strictly after 350 ms",
+   "why": "poll uses > 350",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "poll",
+     450
+    ],
+    [
+     "poll",
+     451
+    ],
+    [
+     "polls",
+     460,
+     900,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "TAP",
+     451
+    ]
+   ],
+   "expect_1237": [
+    [
+     "TAP",
+     451
+    ]
+   ]
+  },
+  {
+   "name": "round-2: cancel clears a pending debounce, so a quick press after cancel is a fresh press",
+   "why": "",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     100
+    ],
+    [
+     "press",
+     300
+    ],
+    [
+     "release",
+     400
+    ],
+    [
+     "cancel",
+     410
+    ],
+    [
+     "press",
+     420
+    ],
+    [
+     "release",
+     500
+    ],
+    [
+     "polls",
+     510,
+     1300,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "DOUBLE",
+     400
+    ],
+    [
+     "TAP",
+     860
+    ]
+   ],
+   "expect_1237": [
+    [
+     "DOUBLE",
+     400
+    ],
+    [
+     "TAP",
+     860
+    ]
+   ]
+  },
+  {
+   "name": "round-2: a bounce at the start of a long press keeps the first contact's time: LONG at 1000, not 1015",
+   "why": "kills a debounce that restarts the hold clock (mutation K13)",
+   "events": [
+    [
+     "press",
+     0
+    ],
+    [
+     "release",
+     5
+    ],
+    [
+     "press",
+     15
+    ],
+    [
+     "polls",
+     20,
+     1500,
+     10
+    ],
+    [
+     "release",
+     1600
+    ],
+    [
+     "polls",
+     1610,
+     2400,
+     10
+    ]
+   ],
+   "expect": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1020
+    ]
+   ]
+  }
+ ],
+ "callsite": [
+  {
+   "name": "press and release inside one input tick (key was up)",
+   "why": "1.2.37 call site handles RELEASE before PRESS: the key is left 'down' and a LONG (lights ON) fires at 1 s",
+   "expect_1237": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "step": 10,
+   "end": 2000,
+   "points": [
+    [
+     0,
+     1,
+     1,
+     true
+    ]
+   ],
+   "expect_round2": [
+    [
+     "TAP",
+     360
+    ]
+   ],
+   "expect_1237_site_round2_core": [
+    [
+     "LONG",
+     1000
+    ]
+   ]
+  },
+  {
+   "name": "ordinary tap",
+   "why": "",
+   "expect_1237": [
+    [
+     "TAP",
+     460
+    ]
+   ],
+   "step": 10,
+   "end": 1500,
+   "points": [
+    [
+     0,
+     1,
+     0,
+     true
+    ],
+    [
+     100,
+     0,
+     1,
+     true
+    ]
+   ],
+   "expect_round2": [
+    [
+     "TAP",
+     460
+    ]
+   ],
+   "expect_1237_site_round2_core": [
+    [
+     "TAP",
+     460
+    ]
+   ]
+  },
+  {
+   "name": "ordinary double",
+   "why": "",
+   "expect_1237": [
+    [
+     "DOUBLE",
+     350
+    ]
+   ],
+   "step": 10,
+   "end": 1500,
+   "points": [
+    [
+     0,
+     1,
+     0,
+     true
+    ],
+    [
+     100,
+     0,
+     1,
+     true
+    ],
+    [
+     250,
+     1,
+     0,
+     true
+    ],
+    [
+     350,
+     0,
+     1,
+     true
+    ]
+   ],
+   "expect_round2": [
+    [
+     "DOUBLE",
+     350
+    ]
+   ],
+   "expect_1237_site_round2_core": [
+    [
+     "DOUBLE",
+     350
+    ]
+   ]
+  },
+  {
+   "name": "ordinary long",
+   "why": "",
+   "expect_1237": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "step": 10,
+   "end": 2500,
+   "points": [
+    [
+     0,
+     1,
+     0,
+     true
+    ],
+    [
+     1500,
+     0,
+     1,
+     true
+    ]
+   ],
+   "expect_round2": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "expect_1237_site_round2_core": [
+    [
+     "LONG",
+     1000
+    ]
+   ]
+  },
+  {
+   "name": "released on the very tick it became long",
+   "why": "1.2.37 skips poll() on a release tick",
+   "expect_1237": [],
+   "step": 10,
+   "end": 2000,
+   "points": [
+    [
+     0,
+     1,
+     0,
+     true
+    ],
+    [
+     1000,
+     0,
+     1,
+     true
+    ]
+   ],
+   "expect_round2": [
+    [
+     "LONG",
+     1000
+    ]
+   ],
+   "expect_1237_site_round2_core": [
+    [
+     "LONG",
+     1000
+    ]
+   ]
+  },
+  {
+   "name": "context lost inside the tap window (menu/Settings/sleep/lock)",
+   "why": "",
+   "expect_1237": [],
+   "step": 10,
+   "end": 1500,
+   "points": [
+    [
+     0,
+     1,
+     0,
+     true
+    ],
+    [
+     100,
+     0,
+     1,
+     true
+    ],
+    [
+     200,
+     0,
+     0,
+     false
+    ]
+   ],
+   "expect_round2": [],
+   "expect_1237_site_round2_core": []
+  },
+  {
+   "name": "context lost while held",
+   "why": "",
+   "expect_1237": [],
+   "step": 10,
+   "end": 2500,
+   "points": [
+    [
+     0,
+     1,
+     0,
+     true
+    ],
+    [
+     500,
+     0,
+     0,
+     false
+    ],
+    [
+     1500,
+     0,
+     1,
+     true
+    ]
+   ],
+   "expect_round2": [],
+   "expect_1237_site_round2_core": []
+  },
+  {
+   "name": "round-2: tap, then press+release of a second tap inside one tick -> DOUBLE",
+   "why": "same-tick edges while up go press-then-release",
+   "step": 10,
+   "end": 1500,
+   "points": [
+    [
+     0,
+     1,
+     0,
+     true
+    ],
+    [
+     100,
+     0,
+     1,
+     true
+    ],
+    [
+     250,
+     1,
+     1,
+     true
+    ]
+   ],
+   "expect_1237": [
+    [
+     "LONG",
+     1250
+    ]
+   ],
+   "expect_round2": [
+    [
+     "DOUBLE",
+     250
+    ]
+   ],
+   "expect_1237_site_round2_core": [
+    [
+     "LONG",
+     1250
+    ]
+   ]
+  },
+  {
+   "name": "round-2: lock/sleep while a tap is pending, then the edge of a new press: nothing from the old tap",
+   "why": "",
+   "step": 10,
+   "end": 1500,
+   "points": [
+    [
+     0,
+     1,
+     0,
+     true
+    ],
+    [
+     100,
+     0,
+     1,
+     true
+    ],
+    [
+     200,
+     0,
+     0,
+     false
+    ],
+    [
+     300,
+     1,
+     0,
+     false
+    ],
+    [
+     400,
+     0,
+     1,
+     true
+    ]
+   ],
+   "expect_1237": [],
+   "expect_round2": [],
+   "expect_1237_site_round2_core": []
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+# 别人的、每个人自己的、能再生成的，都不进仓库
+__pycache__/
+*.pyc
+.DS_Store
+*.pem
+*.key
+*.token
+*.bin
+*.bani
+*.swgf
+*.ttf
+*.otf
+config.json
+quota.json
+stopwatch_user_config_local.h
+sdkconfig
+sdkconfig.realtime.local
+ai-keys.json

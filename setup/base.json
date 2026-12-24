@@ -1,0 +1,9 @@
+{
+  "sdk_url": "https://github.com/facebookincubator/muse-gadget-sdk.git",
+  "sdk_commit": "32258a9ad96e25523be1d6b36817df13ce5606a6",
+  "idf_url": "https://github.com/espressif/esp-idf.git",
+  "idf_tag": "v6.0.3",
+  "font_url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.522/LXGWWenKai-Medium.ttf",
+  "font_sha256": "d4bdeb38a39151d74d084cba5090f8cb7d20bf83eedb78c35939ae70b9f4e3f6",
+  "slot_bytes": 10485760
+}

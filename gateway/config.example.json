@@ -1,0 +1,17 @@
+{
+  "listen": "0.0.0.0",
+  "port": 8765,
+  "timezone": "UTC",
+  "dry_run": true,
+  "guard": false,
+  "device_key_file": "device.key",
+  "ha_url": "http://homeassistant.local:8123",
+  "ha_token_file": "ha.token",
+  "quota_file": "quota.json",
+  "lights": {
+    "main": "light.example_main",
+    "side": ["light.example_side_1", "light.example_side_2"],
+    "night": "light.example_night",
+    "guarded": []
+  }
+}

@@ -1,0 +1,22 @@
+# StopWatch 本地配置示例。用之前复制一份：
+#   cp sdkconfig.realtime.local.example sdkconfig.realtime.local
+# 这里只有功能开关。任何钥匙、密码、Wi-Fi 名都不要写进来：钥匙是刷完以后经 USB 写进手表的。
+
+# 语音通话；接通时 AI 不先开口打招呼
+CONFIG_MUSE_REALTIME_VOICE=y
+CONFIG_MUSE_REALTIME_VOICE_GREETING=n
+
+# 显示中文和带音标的字母
+CONFIG_MUSE_CJK_FONT=y
+CONFIG_MUSE_CJK_FONT_NOTO=y
+CONFIG_MUSE_LATIN_FONT=y
+
+# 32 像素中文字库是压缩过的，这一项必须开
+CONFIG_LV_USE_FONT_COMPRESSED=y
+
+# 能回头再看上一条回复
+CONFIG_MUSE_LATEST_REPLY=y
+
+# 只听蓝牙广播，给“走远上锁”用
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=y
+CONFIG_BT_CTRL_BLE_SCAN=y
