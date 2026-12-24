@@ -1,6 +1,6 @@
 # StopWatch 改版固件
 
-> 草稿，还没有公开。
+> 已公开发布，欢迎试用；教程仍在完善中，个别步骤可能需要自行判断。
 
 把 M5Stack StopWatch 变成一块能和 AI 说话的圆屏手表：按住说话，松手发文字，大字看回复。底子是 Meta 开源的 [Muse Gadgets SDK](https://github.com/facebookincubator/muse-gadget-sdk)。
 
